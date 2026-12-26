@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+
+model Tontine {
+  id Int @id @default(autoincrement())
+  nom String
+  montant Int 
+  frequence String
+  dateDebut DateTime
+  membres Membre[]
+  tours Tour[]
+}
+
+model Membre {
+  id Int @id @default(autoincrement())
+  nom String 
+  telephone String
+  tontine Tontine @relation(fields: [tontineId], references: [id])
+  tontineId Int 
+  cotisation Cotisation[]
+  tours Tour[]
+}
+
+model Tour {
+  id Int @id @default(autoincrement())
+  numero Int 
+  date DateTime
+  tontine Tontine @relation(fields: [tontineId] , references: [id])
+  tontineId Int 
+  beneficiaire Membre @relation(fields: [beneficiaireId] , references: [id])
+  beneficiaireId Int 
+  cotisation Cotisation[]
+  @@unique([tontineId, numero])
+}
+
+model Cotisation {
+  id Int @id @default(autoincrement())
+  membre Membre @relation(fields: [membreId] , references: [id])
+  membreId Int
+  tour Tour @relation(fields: [tourId] , references: [id])
+  tourId Int 
+  payeeLe DateTime?
+  @@unique([membreId, tourId])
+}
+
